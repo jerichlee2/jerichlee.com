@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jerich Lee</title>
+    <meta
+      name="description"
+      content="The personal website of Jerich Lee: work, projects, and contact information."
+    >
+    <meta property="og:title" content="Jerich Lee">
+    <meta
+      property="og:description"
+      content="Work, projects, and contact information for Jerich Lee."
+    >
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://jerichlee.com/">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+    <link rel="shortcut icon" href="/favicon.ico?v=3">
+    <link rel="icon" href="/favicon.ico?v=3" sizes="any">
+    <link rel="icon" href="/favicon-jl.png?v=3" type="image/png">
+    <link rel="icon" href="/favicon-jl.svg?v=3" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css?v=25-system-theme">
+    <link rel="stylesheet" href="assets/css/home.css?v=5-theme">
+  </head>
+  <body id="page-top" tabindex="-1">
+    <div class="site-shell">
+      <aside class="sidebar" aria-label="Site navigation">
+        <a class="site-title" href="#home" aria-label="Jerich Lee home">
+          <span>Jerich Lee</span>
+        </a>
+
+        <nav class="nav">
+          <a href="#home" aria-current="page" rel="noopener">home</a>
+          <a href="builds/index.html" rel="noopener">builds</a>
+          <a href="contact/index.html" rel="noopener">contact</a>
+        </nav>
+      </aside>
+
+      <main class="content" id="home">
+        <section class="intro home-intro" aria-label="Introduction">
+          <div class="home-copy">
+            <p class="lede">
+              I am a builder that finds beauty in nonlinear interaction,
+              model-reality loss, and deciding what systems are worth capturing.
+            </p>
+            <p class="lede">Inspired by the human experience.</p>
+          </div>
+          <img class="home-portrait" src="assets/jerich-lee-profile.jpg" alt="Jerich Lee at the beach" width="960" height="1280" decoding="async">
+        </section>
+
+        <footer>
+          <a class="back-to-top" href="#page-top">Back to top ↑</a>
+          <p>Last modified: <time id="last-modified" datetime="2026-05-07">May 7, 2026</time>. &copy; <span id="copyright-year">2026</span> Jerich Lee.</p>
+        </footer>
+      </main>
+    </div>
+    <script>
+      (function () {
+        var modifiedTime = document.getElementById("last-modified");
+        var copyrightYear = document.getElementById("copyright-year");
+
+        function setModifiedDate(date) {
+          if (!modifiedTime || Number.isNaN(date.getTime())) {
+            return;
+          }
+
+          modifiedTime.dateTime = date.toISOString().slice(0, 10);
+          modifiedTime.textContent = new Intl.DateTimeFormat("en-US", {
+            month: "long",
+            day: "numeric",
+            year: "numeric"
+          }).format(date);
+        }
+
+        if (copyrightYear) {
+          copyrightYear.textContent = new Date().getFullYear();
+        }
+
+        setModifiedDate(new Date(document.lastModified));
+      })();
+    </script>
+  </body>
+</html>
