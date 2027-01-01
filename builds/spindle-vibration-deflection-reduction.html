@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spindle Vibration &amp; Deflection Reduction | Jerich Lee</title>
+    <meta name="description" content="An industry-sponsored spindle vibration investigation connecting operational testing, ANSYS modeling, a proposed bearing modification, and retrospective beam calculations.">
+    <meta property="og:description" content="An industry-sponsored spindle vibration investigation connecting operational testing, ANSYS modeling, a proposed bearing modification, and retrospective beam calculations.">
+    <meta name="twitter:description" content="An industry-sponsored spindle vibration investigation connecting operational testing, ANSYS modeling, a proposed bearing modification, and retrospective beam calculations.">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+    <link rel="shortcut icon" href="/favicon.ico?v=3">
+    <link rel="icon" href="/favicon.ico?v=3" sizes="any">
+    <link rel="icon" href="/favicon-jl.png?v=3" type="image/png">
+    <link rel="icon" href="/favicon-jl.svg?v=3" type="image/svg+xml">
+    <link rel="stylesheet" href="../styles.css?v=25-system-theme">
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <script defer src="../assets/js/looping-videos.js"></script>
+    <script defer src="../assets/js/spindle-frequency-plots.js"></script>
+    <style>
+      .spindle-project .modal-comparison .modal-label {
+        margin: 1.2rem 0 0.4rem;
+        text-align: left;
+        font-size: 0.86rem;
+      }
+      .spindle-project .bearing-layout img,
+      .spindle-project .fea-model-comparison img {
+        max-height: none;
+      }
+      .spindle-project .essential-model h3,
+      .spindle-project .testing-section h3,
+      .spindle-project .frequency-comparison h3,
+      .spindle-project .outcome-section h3 {
+        margin: 1.6rem 0 0.55rem;
+        font-size: 1.05rem;
+      }
+      .spindle-project .essential-model .article-equation {
+        margin: 0.85rem 0;
+      }
+      .spindle-project .essential-model .article-equation mjx-container[display="true"] {
+        margin: 0.5em 0;
+      }
+      .spindle-project .frequency-table-scroll {
+        max-width: 100%;
+        overflow-x: auto;
+        margin: 1.2rem 0;
+      }
+      .spindle-project .frequency-table-scroll:focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 3px;
+      }
+      .spindle-project .frequency-scroll-hint {
+        margin-bottom: -0.5rem;
+        color: var(--muted);
+        font-size: 0.86rem;
+      }
+      .spindle-project .frequency-table {
+        width: 100%;
+        min-width: 34rem;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+        line-height: 1.4;
+        text-align: left;
+      }
+      .spindle-project .frequency-table.model-coefficients {
+        min-width: 0;
+      }
+      .spindle-project .frequency-table caption {
+        text-align: left;
+        padding-bottom: 0.6rem;
+        color: var(--muted);
+      }
+      .spindle-project .frequency-table th,
+      .spindle-project .frequency-table td {
+        padding: 0.65rem 0.7rem;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      .spindle-project .frequency-table thead th {
+        border-top: 1px solid var(--line);
+      }
+      .spindle-project .frequency-table .frequency {
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .spindle-project .frequency-table .group-heading th {
+        padding-top: 1.15rem;
+        color: var(--muted);
+        font-weight: 400;
+        font-style: italic;
+      }
+      .spindle-project .frequency-figure {
+        margin: 1rem 0 1.8rem;
+      }
+      .spindle-project .frequency-figure figcaption {
+        margin-top: 0.5rem;
+        color: var(--muted);
+        font-size: 0.86rem;
+        text-align: left;
+      }
+      .spindle-project .spindle-chart {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        overflow: visible;
+      }
+      .spindle-project .spindle-chart text {
+        fill: var(--ink);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 12px;
+      }
+      .spindle-project .spindle-chart .chart-note {
+        fill: var(--muted);
+      }
+      .spindle-project .spindle-chart .chart-value {
+        font-variant-numeric: tabular-nums;
+      }
+      .spindle-project .spindle-chart .chart-row-highlight {
+        fill: var(--surface-raised);
+        stroke: var(--link-visited);
+        stroke-width: 1;
+      }
+      .spindle-project .spindle-chart .chart-highlight-label {
+        fill: var(--link-visited);
+        font-weight: 700;
+      }
+      .spindle-project .spindle-chart .chart-frame,
+      .spindle-project .spindle-chart .chart-grid {
+        fill: none;
+        stroke: var(--line);
+        stroke-width: 1;
+      }
+      .spindle-project .spindle-chart .chart-axis {
+        stroke: var(--ink);
+      }
+      .spindle-project .spindle-chart .observed-reference {
+        stroke: var(--muted);
+        stroke-dasharray: 4 4;
+      }
+      .spindle-project .spindle-chart .mark-observed { fill: var(--ink); }
+      .spindle-project .spindle-chart .mark-fea { fill: var(--link); }
+      .spindle-project .spindle-chart .mark-modified { fill: var(--link-visited); }
+      .spindle-project .spindle-chart .mark-math { fill: var(--accent); }
+      .spindle-project .spindle-chart .model-reference {
+        stroke-width: 1.5;
+        fill: none;
+      }
+      .spindle-project .spindle-chart .reference-fea { stroke: var(--link); }
+      .spindle-project .spindle-chart .reference-modified { stroke: var(--link-visited); }
+      .spindle-project .spindle-chart .reference-math { stroke: var(--accent); }
+      .spindle-project .wavelet-controls {
+        border: 0;
+        padding: 0;
+        margin: 0.85rem 0;
+        min-width: 0;
+      }
+      .spindle-project .wavelet-controls legend {
+        font-size: 0.86rem;
+        margin-bottom: 0.3rem;
+      }
+      .spindle-project .wavelet-options {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+        gap: 0.2rem 1rem;
+      }
+      .spindle-project .wavelet-options label {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-height: 2.75rem;
+        font-size: 0.86rem;
+        text-align: left;
+        cursor: pointer;
+      }
+      .spindle-project .wavelet-options input { flex: none; }
+      .spindle-project .wavelet-options input:focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 3px;
+      }
+      .spindle-project .wavelet-swatch {
+        display: inline-block;
+        width: 1.4rem;
+        height: 0;
+        flex: none;
+        border-top: 2px solid var(--accent);
+      }
+      .spindle-project .wavelet-swatch.fea { border-color: var(--link); border-top-style: dashed; }
+      .spindle-project .wavelet-swatch.modified { border-color: var(--link-visited); border-top-style: dotted; }
+      .spindle-project .wavelet-swatch.dashed { border-top-style: dashed; }
+      .spindle-project .wavelet-swatch.dotted { border-top-style: dotted; }
+      .spindle-project .wavelet-status {
+        color: var(--muted);
+        font-size: 0.86rem;
+      }
+      @media (min-width: 761px) {
+        .spindle-project .build-details div {
+          grid-template-columns: 8.5rem minmax(0, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body id="page-top" tabindex="-1">
+    <div class="site-shell">
+      <aside class="sidebar" aria-label="Site navigation">
+        <a class="site-title" href="../index.html#home" aria-label="Jerich Lee home" rel="noopener">
+          <span>Jerich Lee</span>
+        </a>
+
+        <nav class="nav">
+          <a href="../index.html#home" rel="noopener">home</a>
+          <a href="index.html" rel="noopener">builds</a>
+          <a href="../contact/index.html" rel="noopener">contact</a>
+        </nav>
+      </aside>
+
+      <main class="content">
+        <article class="spindle-project">
+          <p class="article-meta">Builds · 2025</p>
+          <h1>Spindle Vibration &amp; Deflection Reduction</h1>
+
+          <figure class="article-figure">
+            <a href="../assets/builds/spindle-vibration-deflection-reduction/cutting-thumbnail.png" rel="noopener">
+              <img src="../assets/builds/spindle-vibration-deflection-reduction/cutting-thumbnail.png" alt="Spindle and cutting tool machining a workpiece during vibration testing" width="1390" height="776" fetchpriority="high">
+            </a>
+          </figure>
+
+          <dl class="build-details">
+            <div><dt>Role</dt><dd>Structural modeling, FEA, CAD design, solution optimization</dd></div>
+            <div><dt>Skills</dt><dd>Vibration testing, ANSYS Mechanical, SOLIDWORKS</dd></div>
+            <div><dt>Timeline</dt><dd>2025 capstone; retrospective calculations: September 2026</dd></div>
+          </dl>
+
+          <section class="build-section" aria-labelledby="spindle-introduction-title">
+            <h2 id="spindle-introduction-title" tabindex="-1">Introduction</h2>
+            <div class="article-body">
+              <p>Peddinghaus reported excessive spindle vibration while drilling weight-reduction holes in O’Hare Airport I-beams, linking it to long-term damage to the electronics box.</p>
+              <p>Our capstone used FEA to study how repositioning bearings changed spindle support, motor-end overhang, bending modes, and natural frequencies.</p>
+              <div class="project-summary">
+                <div class="summary-box central-question" id="spindle-central-question">
+                  <p class="summary-question"><strong>Can changing where the drill’s shaft is supported reduce shaking and help protect the machine?</strong></p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="build-section" aria-labelledby="spindle-hand-model-title">
+            <h2 id="spindle-hand-model-title">Simplified Model</h2>
+            <div class="article-body">
+              <p>In September 2026, I revisited the motor-end overhang using a stepped-beam model with varying geometry, materials, and distributed mass.</p>
+              <p>The gear near the support did not dominate modal inertia; the tail supplied bending flexibility. Frequency estimates resembled the simulation, but assumed geometry limits comparison.</p>
+            </div>
+            <figure class="article-figure is-wide">
+              <a href="../assets/builds/spindle-vibration-deflection-reduction/stepped-overhang-rev-a.png" rel="noopener">
+                <img src="../assets/builds/spindle-vibration-deflection-reduction/stepped-overhang-rev-a.png" alt="Retrospective stepped-beam approximation with an idealized root clamp, five equivalent sections, a C-ring point mass, and estimated axial stations" width="1130" height="280" loading="lazy">
+              </a>
+              <figcaption>Retrospective stepped-beam approximation of the motor-end overhang. Dimensions were estimated from report figures. Rev A, page 3.</figcaption>
+            </figure>
+            <div class="article-body essential-model">
+              <p>The baseline is a linear, undamped Euler–Bernoulli beam with an ideal root clamp and free tail. The axial coordinate \(s\) runs from the root to \(L\); the stepped sections have rigidity \(E(s)I(s)\) and line density \(\mu(s)=\rho(s)A(s)\). The C-ring contributes a point mass \(m_r\) at \(s_r\).</p>
+
+              <div class="frequency-table-scroll" role="region" aria-label="Evaluated reduced-model coefficients and spin condition" tabindex="0">
+                <table class="frequency-table model-coefficients" aria-label="Evaluated reduced-model coefficients and spin condition">
+                  <thead>
+                    <tr><th scope="col">Quantity</th><th scope="col">Symbol</th><th scope="col">Model value</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Tip stiffness</th><td>\(k_L\)</td><td>\(3.08262016\times10^6~\mathrm{N/m}\)</td></tr>
+                    <tr><th scope="row">Translational modal mass</th><td>\(m_{\mathrm{eff}}\)</td><td>\(0.688433~\mathrm{kg}\)</td></tr>
+                    <tr><th scope="row">Rotary-inertia contribution</th><td>\(m_\theta\)</td><td>\(0.00971902~\mathrm{kg}\)</td></tr>
+                    <tr><th scope="row">Total modal mass</th><td>\(m\)</td><td>\(0.69815157~\mathrm{kg}\)</td></tr>
+                    <tr><th scope="row">Gyroscopic coefficient</th><td>\(g\)</td><td>\(0.01943803~\mathrm{kg}\)</td></tr>
+                    <tr><th scope="row">Spin speed</th><td>\(N\)</td><td>\(3000~\mathrm{rpm}\)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3 id="spindle-rayleigh-title">Nonrotating Rayleigh model</h3>
+              <p>The static tip-load deflection \(v(s)\) defines the normalized trial shape; \(q(t)\) is tail displacement. Primes denote derivatives with respect to \(s\).</p>
+              <div class="article-equation">
+                \[
+                \phi(s)=\frac{v(s)}{v(L)},\qquad
+                w(s,t)=\phi(s)q(t),\qquad
+                \phi(0)=\phi'(0)=0
+                \]
+              </div>
+              <div class="article-equation">
+                \[
+                \begin{aligned}
+                k_L^{-1}&amp;=\int_0^L\frac{(L-s)^2}{E(s)I(s)}\,ds\\
+                m_{\mathrm{eff}}&amp;=\int_0^L\mu(s)\phi(s)^2\,ds+m_r\phi(s_r)^2
+                \end{aligned}
+                \]
+              </div>
+              <div class="article-equation model-frequency-result" id="spindle-rayleigh-result">
+                \[
+                \begin{gathered}
+                m_{\mathrm{eff}}\ddot q+k_Lq=0\\
+                \boxed{f_R=\frac{1}{2\pi}\sqrt{\frac{k_L}{m_{\mathrm{eff}}}}\approx336.8~\mathrm{Hz}}
+                \end{gathered}
+                \]
+              </div>
+
+              <h3 id="spindle-rotordynamics-title">Rotating extension</h3>
+              <p>The extension retains the same shape and stiffness in two transverse planes, adding rotary inertia and gyroscopic coupling. The cross-sectional area moments \(I\) and \(J_p\) satisfy \(J_p=2I\) for the circular equivalents.</p>
+              <div class="article-equation">
+                \[
+                w_x=\phi q_x,\qquad w_y=\phi q_y
+                \]
+              </div>
+              <div class="article-equation">
+                \[
+                \begin{aligned}
+                m_\theta&amp;=\int_0^L\rho I(\phi')^2\,ds\\
+                g&amp;=\int_0^L\rho J_p(\phi')^2\,ds\\
+                m&amp;=m_{\mathrm{eff}}+m_\theta
+                \end{aligned}
+                \]
+              </div>
+              <p>For constant positive spin about \(+s\), the linear equations in right-handed, stationary axes \((x,y,s)\) are:</p>
+              <div class="article-equation">
+                \[
+                \begin{aligned}
+                m\ddot q_x+g\Omega\dot q_y+k_Lq_x&amp;=0\\
+                m\ddot q_y-g\Omega\dot q_x+k_Lq_y&amp;=0
+                \end{aligned}
+                \]
+              </div>
+              <div class="article-equation">
+                \[
+                \begin{aligned}
+                \Omega&amp;=\frac{2\pi N}{60}\approx314.15927~\mathrm{rad/s}\\
+                f_0&amp;=\frac{1}{2\pi}\sqrt{\frac{k_L}{m}}\\
+                b&amp;=\frac{g\Omega}{4\pi m}\approx0.69605~\mathrm{Hz}\\
+                f_\pm&amp;=\sqrt{f_0^2+b^2}\pm b
+                \end{aligned}
+                \]
+              </div>
+              <p>Here \(f_0\) includes rotary inertia at zero spin; \(f_-\) and \(f_+\) are the backward- and forward-whirl branches at 3000 rpm.</p>
+              <div class="article-equation model-frequency-result" id="spindle-rotation-results-title">
+                \[
+                \boxed{
+                \begin{aligned}
+                f_0&amp;\approx334.43~\mathrm{Hz}\\
+                f_-&amp;\approx333.73~\mathrm{Hz}\\
+                f_+&amp;\approx335.13~\mathrm{Hz}
+                \end{aligned}
+                }
+                \]
+              </div>
+              <p>Rotary inertia lowers the zero-spin frequency; gyroscopic coupling splits the stationary-frame branches without damping. These are model predictions, not measurements. Results use full-precision coefficients; the backward branch’s proximity to the independent Rayleigh–Ritz estimate is coincidental.</p>
+            </div>
+          </section>
+
+          <section class="build-section frequency-comparison" aria-labelledby="spindle-frequency-comparison-title">
+            <h2 id="spindle-frequency-comparison-title">Frequency Comparison</h2>
+            <div class="article-body">
+              <p>The baseline FEA lies near the observed ≈310 Hz band; the proposed bearing change raises the predicted first mode to 383.27 Hz. Local overhang estimates cluster near 334–337 Hz.</p>
+            </div>
+
+            <h3 id="spindle-frequency-detail-title">Local-model detail</h3>
+            <figure class="frequency-figure" aria-labelledby="spindle-frequency-detail-title">
+              <div id="spindle-frequency-detail-plot"></div>
+              <figcaption>Rayleigh and its rotary-inertia and rotating extensions on an expanded frequency scale.</figcaption>
+            </figure>
+
+            <noscript><p>The interactive plots require JavaScript. All frequency values and conditions are available in the table below.</p></noscript>
+
+            <p class="frequency-scroll-hint">On smaller screens, scroll the table horizontally to read all columns.</p>
+            <div class="frequency-table-scroll" role="region" aria-labelledby="spindle-frequency-comparison-title" tabindex="0">
+              <table class="frequency-table" aria-label="Unloaded response and first-mode predictions">
+                <thead>
+                  <tr><th scope="col">Test or model</th><th scope="col">Frequency (Hz)</th><th scope="col">Condition</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="group-heading"><th colspan="3" scope="rowgroup">Test and full-spindle FEA · 2025</th></tr>
+                  <tr><th scope="row">Unloaded test</th><td class="frequency">≈310</td><td>Y-direction band, 250–3000 rpm; mode shape unverified.</td></tr>
+                  <tr><th scope="row">Baseline FEA</th><td class="frequency">307.17</td><td>First bending mode; original bearings, 3000 rpm.</td></tr>
+                  <tr><th scope="row">Modified “2x” FEA</th><td class="frequency">383.27</td><td>Predicted first mode; proposed bearing change and 22-mm shift.</td></tr>
+                </tbody>
+                <tbody>
+                  <tr class="group-heading"><th colspan="3" scope="rowgroup">Local overhang models · September 2026</th></tr>
+                  <tr><th scope="row">Rayleigh</th><td class="frequency">336.8</td><td>Nonrotating; one bending shape, no rotary inertia.</td></tr>
+                  <tr><th scope="row">Rayleigh–Ritz</th><td class="frequency">333.7</td><td>Nonrotating first mode; two station coordinates.</td></tr>
+                  <tr><th scope="row">Rotary inertia · zero spin</th><td class="frequency">334.43</td><td>One shape in two planes; whirl branches coincide.</td></tr>
+                  <tr><th scope="row">Backward whirl</th><td class="frequency">333.73</td><td>Rotating extension; 3000 rpm, stationary frame.</td></tr>
+                  <tr><th scope="row">Forward whirl</th><td class="frequency">335.13</td><td>Rotating extension; 3000 rpm, stationary frame.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="build-section testing-section" aria-labelledby="spindle-vibration-deflection-reduction-process-title">
+            <h2 id="spindle-vibration-deflection-reduction-process-title" tabindex="-1">Initial Testing</h2>
+            <div class="article-body">
+              <p>Our on-site campaign combined impact tests, unloaded free-spinning tests, and loaded cutting tests. A tri-axial accelerometer mounted on the spindle housing recorded the response.</p>
+            </div>
+            <figure class="article-figure is-wide" id="spindle-testing-overview">
+              <a href="../assets/builds/spindle-vibration-deflection-reduction/testing-overview.png" rel="noopener">
+                <img src="../assets/builds/spindle-vibration-deflection-reduction/testing-overview.png" alt="Annotated test setup showing an impact hammer beside the spindle housing and mounted accelerometer on the left, the custom torsion bar at upper right, and the end mill cutting a workpiece at lower right" width="1794" height="1248" loading="lazy">
+              </a>
+              <figcaption>Test setup: housing-mounted accelerometer and impact hammer (left), custom torsion bar (upper right), and cutting operation (lower right). Open the image for the full-resolution view.</figcaption>
+            </figure>
+            <div class="article-body test-methods">
+              <h3 id="spindle-impact-tests-title">Impact tests</h3>
+              <p>Transverse x/y impacts and torsional impacts using a custom torsion bar did not establish quantitative modal conclusions.</p>
+
+              <h3 id="spindle-unloaded-tests-title">Unloaded tests</h3>
+              <p>Twelve 10-second free-spinning trials covered 250–3000 rpm in 250-rpm steps. Wavelet analysis showed a persistent band near <strong>310 Hz in the y-direction</strong>, not an experimentally established mode shape.</p>
+
+              <h3 id="spindle-loaded-tests-title">Loaded tests</h3>
+              <p>Cutting tests used short and long tools at multiple speeds. Long-tool bands varied with speed, with some accelerometer saturation and no single frequency for unloaded-model comparison.</p>
+            </div>
+            <figure class="build-video">
+              <video controls muted loop playsinline preload="none" data-autoplay-loop
+                width="1280" height="720"
+                poster="../assets/builds/spindle-vibration-deflection-reduction/cutting-test-poster.jpg"
+                aria-label="Spindle cutting-test footage"
+                aria-describedby="spindle-cutting-caption">
+                <source src="../assets/builds/spindle-vibration-deflection-reduction/cutting-test.mp4" type="video/mp4">
+                <a href="../assets/builds/spindle-vibration-deflection-reduction/cutting-test.mp4" rel="noopener">Download the cutting-test video.</a>
+              </video>
+              <figcaption id="spindle-cutting-caption">Loaded test: an end mill cutting a steel workpiece, as shown in the final presentation. This footage illustrates the cutting operation; the approximately 310 Hz reference comes from the separate unloaded tests.</figcaption>
+            </figure>
+
+            <h3 id="spindle-wavelet-title">Model references over the unloaded wavelet</h3>
+            <figure class="frequency-figure" aria-labelledby="spindle-wavelet-title">
+              <div id="spindle-wavelet-plot" data-source="../assets/builds/spindle-vibration-deflection-reduction/unloaded-wavelet-original.jpg"></div>
+              <fieldset class="wavelet-controls" id="spindle-wavelet-controls" hidden>
+                <legend>Select model frequency references</legend>
+                <div class="wavelet-options">
+                  <label><input type="checkbox" value="baseline" checked><span class="wavelet-swatch fea" aria-hidden="true"></span><span>Baseline FEA · 307.17 Hz</span></label>
+                  <label><input type="checkbox" value="modified" checked><span class="wavelet-swatch modified" aria-hidden="true"></span><span>Modified FEA · 383.27 Hz</span></label>
+                  <label><input type="checkbox" value="rayleigh" checked><span class="wavelet-swatch" aria-hidden="true"></span><span>Rayleigh · 336.8 Hz</span></label>
+                  <label><input type="checkbox" value="zero"><span class="wavelet-swatch dotted" aria-hidden="true"></span><span>Rotary inertia, zero spin · 334.43 Hz</span></label>
+                  <label><input type="checkbox" value="backward"><span class="wavelet-swatch dashed" aria-hidden="true"></span><span>Backward whirl, 3000 rpm · 333.73 Hz</span></label>
+                  <label><input type="checkbox" value="forward"><span class="wavelet-swatch dashed" aria-hidden="true"></span><span>Forward whirl, 3000 rpm · 335.13 Hz</span></label>
+                </div>
+              </fieldset>
+              <p class="wavelet-status" id="spindle-wavelet-status" aria-live="polite" hidden>3 model reference lines shown.</p>
+              <figcaption>Y-direction data from the final report, Figure 9. Twelve separate 10-second tests at 250, 500, …, 3000 rpm are stitched along the time axis; this is not a continuous speed ramp. The original raster is preserved, with axes redrawn for readability. <a href="../assets/builds/spindle-vibration-deflection-reduction/unloaded-wavelet-original.jpg" rel="noopener">View the original X/Y/Z plot at full resolution.</a></figcaption>
+            </figure>
+            <noscript><p>The interactive overlay requires JavaScript. View the original wavelet image linked above or the <a href="#spindle-frequency-comparison-title">frequency comparison table</a>.</p></noscript>
+          </section>
+
+          <section class="build-section" aria-labelledby="spindle-fea-title">
+            <h2 id="spindle-fea-title">Finite Element Analysis</h2>
+            <div class="article-body">
+              <p>Refined against unloaded tests, ANSYS placed the first mode near the observed band, with bending at the motor-end overhang.</p>
+              <p>It used grounded outer bearing faces, cylindrical joints, and Coriolis effects at 3000 rpm, with bearing stacks and the rotary union nonrotating. Unloaded-test correlation did not independently validate loaded cutting.</p>
+            </div>
+            <figure class="article-figure is-wide fea-model-comparison" id="spindle-fea-model-comparison">
+              <a href="../assets/builds/spindle-vibration-deflection-reduction/fea-model-comparison.png" rel="noopener">
+                <img src="../assets/builds/spindle-vibration-deflection-reduction/fea-model-comparison.png" alt="Original spindle CAD assembly with detailed gear teeth and bearing features above a simplified assembly of stepped cylindrical sections, labeled Original Model and Approximate Model" width="1358" height="1056" loading="lazy">
+              </a>
+              <figcaption>Original spindle CAD (top) and the approximate geometry used for the finite element model (bottom). Open the image for the full-resolution comparison.</figcaption>
+            </figure>
+          </section>
+
+          <section class="build-section" aria-labelledby="spindle-vibration-deflection-reduction-outcome-title">
+            <h2 id="spindle-vibration-deflection-reduction-outcome-title">Bearing Modification</h2>
+            <div class="article-body">
+              <p>We recommended modifying the floating-bearing stack and shifting it 22 mm toward the drive. The preferred configuration raised the first simulated frequency from <strong>approximately 307 Hz to 383 Hz, an increase of about 25%</strong>. This was a predicted frequency shift, not a measured reduction in operating vibration.</p>
+            </div>
+            <figure class="article-figure is-wide bearing-layout" id="spindle-bearing-layout">
+              <a href="../assets/builds/spindle-vibration-deflection-reduction/floating-bearing-comparison.png" rel="noopener">
+                <img src="../assets/builds/spindle-vibration-deflection-reduction/floating-bearing-comparison.png" alt="Side-by-side spindle CAD cross-sections labeled Current and New, with red outlines highlighting the existing floating-bearing arrangement on the left and the proposed raised bearing stack on the right" width="1324" height="1288" loading="lazy">
+              </a>
+              <figcaption>Existing floating-bearing arrangement (left) and proposed configuration (right). The highlighted region shows the support change near the drive end. Open the image for the full-resolution comparison.</figcaption>
+            </figure>
+            <figure class="article-figure is-wide build-video modal-comparison">
+              <p class="modal-label" id="spindle-baseline-label"><strong>Baseline first bending mode.</strong> 307.17 Hz.</p>
+              <video id="spindle-baseline-video" controls muted loop playsinline preload="none" data-autoplay-loop
+                width="1920" height="1080"
+                poster="../assets/builds/spindle-vibration-deflection-reduction/baseline-mode-307hz-poster.jpg"
+                aria-labelledby="spindle-baseline-label" aria-describedby="spindle-modal-caption">
+                <source src="../assets/builds/spindle-vibration-deflection-reduction/baseline-mode-307hz.mp4" type="video/mp4">
+                <a href="../assets/builds/spindle-vibration-deflection-reduction/baseline-mode-307hz.mp4" rel="noopener">Download the baseline ANSYS animation.</a>
+              </video>
+              <p class="modal-label" id="spindle-modified-label"><strong>Proposed bearing-stack configuration.</strong> 383.27 Hz; “Modified 2x” case.</p>
+              <video id="spindle-modified-video" controls muted loop playsinline preload="none" data-autoplay-loop
+                width="1920" height="1080"
+                poster="../assets/builds/spindle-vibration-deflection-reduction/modified-mode-383hz-poster.jpg"
+                aria-labelledby="spindle-modified-label" aria-describedby="spindle-modal-caption">
+                <source src="../assets/builds/spindle-vibration-deflection-reduction/modified-mode-383hz.mp4" type="video/mp4">
+                <a href="../assets/builds/spindle-vibration-deflection-reduction/modified-mode-383hz.mp4" rel="noopener">Download the proposed-configuration ANSYS animation.</a>
+              </video>
+              <figcaption id="spindle-modal-caption">ANSYS mode-shape animations. Displayed deformations are scaled mode shapes, not operating vibration amplitudes.</figcaption>
+            </figure>
+          </section>
+
+          <section class="build-section outcome-section" aria-labelledby="spindle-limits-title">
+            <h2 id="spindle-limits-title" tabindex="-1">Outcome</h2>
+            <div class="article-body">
+              <p>The proposed bearing modification increased the first ANSYS bending-mode frequency from <strong>307.17 to 383.27 Hz (+24.8%)</strong>, moving it away from the observed ≈310 Hz response band to reduce resonance risk.</p>
+              <p>The project linked measured vibration, a simulated bending mechanism, and a targeted bearing recommendation. The retrospective calculations added a clearer explanation of why support placement and distributed inertia mattered. Confirming the proposed modification’s operating benefit would require testing the modified spindle under representative cutting conditions.</p>
+            </div>
+            <h3 id="spindle-frequency-overview-title">Observed band and model estimates</h3>
+            <figure class="frequency-figure" aria-labelledby="spindle-frequency-overview-title">
+              <div id="spindle-frequency-overview-plot"></div>
+              <figcaption>The highlighted final row shows the proposed FE configuration at 383.27 Hz, a 24.8% increase over the 307.17 Hz baseline. The dashed reference marks the reported unloaded band at approximately 310 Hz. Squares represent full-spindle FE configurations; circles represent the observation and local mathematical estimates. The proposed configuration is not a measured post-modification result.</figcaption>
+            </figure>
+            <noscript><p>The plot requires JavaScript; all values are available in the <a href="#spindle-frequency-comparison-title">frequency comparison table</a>.</p></noscript>
+          </section>
+
+        </article>
+        <nav class="page-return" aria-label="Page navigation">
+          <a href="index.html">← Back to Builds</a>
+          <a href="#page-top">Back to top ↑</a>
+        </nav>
+      </main>
+    </div>
+  </body>
+</html>

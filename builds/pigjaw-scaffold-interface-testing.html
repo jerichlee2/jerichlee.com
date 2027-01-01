@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pigjaw Scaffold–Bone Interface Mechanical Testing | Jerich Lee</title>
+    <meta name="description" content="PLA push-out fixture stiffness assessed through simplified hand calculations and ANSYS Mechanical, alongside the metal fixture build and the analysis limitations.">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+    <link rel="shortcut icon" href="/favicon.ico?v=3">
+    <link rel="icon" href="/favicon.ico?v=3" sizes="any">
+    <link rel="icon" href="/favicon-jl.png?v=3" type="image/png">
+    <link rel="icon" href="/favicon-jl.svg?v=3" type="image/svg+xml">
+    <link rel="stylesheet" href="../styles.css?v=25-system-theme">
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <script defer src="../assets/js/pigjaw-displacement-plots.js"></script>
+    <style>
+      .pigjaw-project .initial-design-images {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      @media (max-width: 760px) {
+        .pigjaw-project .initial-design-images {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .pigjaw-project .essential-model h3,
+      .pigjaw-project .displacement-comparison h3 {
+        margin: 1.6rem 0 0.55rem;
+        font-size: 1.05rem;
+      }
+      .pigjaw-project .essential-model .article-equation {
+        margin: 0.85rem 0;
+      }
+      .pigjaw-project .essential-model .article-equation mjx-container[display="true"] {
+        margin: 0.5em 0;
+      }
+      .pigjaw-project .comparison-figure {
+        margin: 1rem 0 1.8rem;
+      }
+      .pigjaw-project .comparison-figure figcaption {
+        margin-top: 0.5rem;
+        color: var(--muted);
+        font-size: 0.86rem;
+        text-align: left;
+      }
+      .pigjaw-project .displacement-chart {
+        display: block;
+        max-width: 100%;
+        height: auto;
+      }
+      .pigjaw-project .displacement-chart text {
+        fill: var(--ink);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 12px;
+      }
+      .pigjaw-project .displacement-chart .chart-note {
+        fill: var(--muted);
+      }
+      .pigjaw-project .displacement-chart .chart-value {
+        font-variant-numeric: tabular-nums;
+      }
+      .pigjaw-project .displacement-chart .chart-frame,
+      .pigjaw-project .displacement-chart .chart-grid {
+        fill: none;
+        stroke: var(--line);
+        stroke-width: 1;
+      }
+      .pigjaw-project .displacement-chart .target-reference {
+        stroke: var(--muted);
+        stroke-width: 1.5;
+        stroke-dasharray: 4 4;
+      }
+      .pigjaw-project .displacement-chart .mark-analytical { fill: var(--accent); }
+      .pigjaw-project .displacement-chart .mark-fea { fill: var(--link); }
+      .pigjaw-project .comparison-table-scroll {
+        max-width: 100%;
+        overflow-x: auto;
+        margin: 1.2rem 0;
+      }
+      .pigjaw-project .comparison-table-scroll:focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 3px;
+      }
+      .pigjaw-project .comparison-scroll-hint {
+        margin-bottom: -0.5rem;
+        color: var(--muted);
+        font-size: 0.86rem;
+      }
+      .pigjaw-project .comparison-table {
+        width: 100%;
+        min-width: 31rem;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+        line-height: 1.4;
+        text-align: left;
+      }
+      .pigjaw-project .comparison-table.model-inputs {
+        min-width: 0;
+      }
+      .pigjaw-project .comparison-table caption {
+        text-align: left;
+        padding-bottom: 0.6rem;
+        color: var(--muted);
+      }
+      .pigjaw-project .comparison-table th,
+      .pigjaw-project .comparison-table td {
+        padding: 0.65rem 0.7rem;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      .pigjaw-project .comparison-table thead th { border-top: 1px solid var(--line); }
+      .pigjaw-project .comparison-table .motion-value {
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      @media (min-width: 761px) {
+        .pigjaw-project .build-details div {
+          grid-template-columns: 8.5rem minmax(0, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body id="page-top" tabindex="-1">
+    <div class="site-shell">
+      <aside class="sidebar" aria-label="Site navigation">
+        <a class="site-title" href="../index.html#home" aria-label="Jerich Lee home" rel="noopener">
+          <span>Jerich Lee</span>
+        </a>
+
+        <nav class="nav">
+          <a href="../index.html#home" rel="noopener">home</a>
+          <a href="index.html" rel="noopener">builds</a>
+          <a href="../contact/index.html" rel="noopener">contact</a>
+        </nav>
+      </aside>
+
+      <main class="content">
+        <article class="pigjaw-project">
+          <p class="article-meta">Builds · 2025</p>
+          <h1>Pigjaw Scaffold–Bone Interface Mechanical Testing</h1>
+
+          <figure class="article-figure">
+            <a href="../assets/builds/pigjaw-scaffold-interface-testing/fixture-thumbnail.png" rel="noopener">
+              <img src="../assets/builds/pigjaw-scaffold-interface-testing/fixture-thumbnail.png" alt="Built metal push-out plate with a slotted central opening and elongated mounting slots" width="462" height="402" fetchpriority="high">
+            </a>
+          </figure>
+
+          <dl class="build-details">
+            <div><dt>Group</dt><dd>Tissue and Biomechanics Laboratory</dd></div>
+            <div><dt>Contribution</dt><dd>Fixture analysis, model comparison, and metal fixture build</dd></div>
+            <div><dt>Methods</dt><dd>Hand calculations, ANSYS Mechanical, fixture mechanics</dd></div>
+            <div><dt>Year</dt><dd>2025</dd></div>
+            <div><dt>Analysis update</dt><dd>September 2026</dd></div>
+          </dl>
+
+          <section class="build-section" aria-labelledby="pigjaw-introduction-title">
+            <h2 id="pigjaw-introduction-title" tabindex="-1">Introduction</h2>
+            <div class="article-body">
+              <p>Removing cancer from the jaw can leave a gap too large to heal on its own. Researchers are testing scaffolds that help new bone grow in that gap. The planned push-out test would measure force and displacement to estimate the scaffold–bone construct’s apparent stiffness and assess its mechanical integration.</p>
+              <div class="project-summary" id="pigjaw-scaffold-context">
+                <div class="summary-box central-question" id="pigjaw-central-question">
+                  <p class="summary-question"><strong>Can a low-cost, 3D-printed holder keep the jawbone steady during a test without bending enough to throw off the results?</strong></p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="build-section" aria-labelledby="pigjaw-geometry-title">
+            <h2 id="pigjaw-geometry-title" tabindex="-1">Initial Design</h2>
+            <div class="article-body">
+              <p>The PLA assessment used a supplied reference geometry with a central opening, a slotted annulus, and narrow connections to the surrounding plate. The thinner central web and interrupted load path made it important to look beyond the fixture’s overall dimensions when estimating stiffness.</p>
+              <p>The analysis used an assumed 250 N load and a 50 µm maximum annular-motion target. These were screening assumptions, not measured test conditions or validated requirements.</p>
+            </div>
+            <div class="article-image-pair initial-design-images">
+              <figure class="article-figure" id="pigjaw-initial-design-cad">
+                <a href="../assets/builds/pigjaw-scaffold-interface-testing/initial-design-cad.png" rel="noopener">
+                  <img src="../assets/builds/pigjaw-scaffold-interface-testing/initial-design-cad.png" alt="Isometric CAD view of the reference fixture with a raised central deck, circular opening, two curved annular slots, mounting flanges, and an underside relief" width="1298" height="958" loading="lazy">
+                </a>
+                <figcaption>Reference fixture geometry used for the PLA assessment, showing the central annulus, curved slots, and mounting flanges.</figcaption>
+              </figure>
+              <figure class="article-figure" id="pigjaw-scaffold-loading">
+                <a href="../assets/builds/pigjaw-scaffold-interface-testing/scaffold-pushout-loading.png" rel="noopener">
+                  <img src="../assets/builds/pigjaw-scaffold-interface-testing/scaffold-pushout-loading.png" alt="Intended push-out setup with a porcine jaw specimen secured to the fixture and a red downward force F applied directly to the cylindrical scaffold inside the bone defect" width="866" height="898" loading="lazy">
+                </a>
+                <figcaption>Intended scaffold–bone push-out setup. The red force vector acts directly on the cylindrical scaffold, while the fixture supports the surrounding jawbone.</figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section class="build-section" aria-labelledby="pigjaw-handcalcs-title">
+            <h2 id="pigjaw-handcalcs-title" tabindex="-1">Simplified Model</h2>
+            <div class="article-body">
+              <p>I modeled the deck as an equivalent simply supported bridge to estimate global bending and shear compliance. This retrospective September 2026 calculation uses a short, linear-elastic beam under a central load, not an as-built model of the metal assembly.</p>
+            </div>
+            <figure class="article-figure is-wide">
+              <a href="../assets/builds/pigjaw-scaffold-interface-testing/rev-b-simplified-bridge.png" rel="noopener">
+                <img src="../assets/builds/pigjaw-scaffold-interface-testing/rev-b-simplified-bridge.png" alt="Equivalent simply supported bridge with a central downward force and equal upward reactions at the two supports" width="1180" height="390" loading="lazy">
+              </a>
+              <figcaption>Equivalent bridge model used to estimate global bending and shear deflection.</figcaption>
+            </figure>
+            <div class="article-body essential-model">
+              <h3 id="pigjaw-bridge-inputs-title">Geometry and assumptions</h3>
+              <p>The model assumes a rigid base supporting the lower lands, idealized as simple supports at \(z=\pm30~\mathrm{mm}\). The equivalent section uses the remaining web thickness and subtracts the full slot envelope across the entire span.</p>
+              <div class="comparison-table-scroll" role="region" aria-labelledby="pigjaw-bridge-inputs-title" tabindex="0">
+                <table class="comparison-table model-inputs" aria-label="Equivalent bridge geometry and PLA screening assumptions">
+                  <thead>
+                    <tr><th scope="col">Input</th><th scope="col">Symbol</th><th scope="col">Value</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">Assumed central load</th><td>\(F\)</td><td>\(250~\mathrm{N}\)</td></tr>
+                    <tr><th scope="row">Effective support span</th><td>\(L\)</td><td>\(60~\mathrm{mm}\)</td></tr>
+                    <tr><th scope="row">Remaining web thickness</th><td>\(h\)</td><td>\(30-15=15~\mathrm{mm}\)</td></tr>
+                    <tr><th scope="row">Equivalent width</th><td>\(b_g\)</td><td>\(120-2(22.15)=75.7~\mathrm{mm}\)</td></tr>
+                    <tr><th scope="row">PLA surrogate modulus</th><td>\(E\)</td><td>\(2000~\mathrm{MPa}\)</td></tr>
+                    <tr><th scope="row">Poisson ratio</th><td>\(\nu\)</td><td>0.35</td></tr>
+                    <tr><th scope="row">Rectangular shear factor</th><td>\(\kappa\)</td><td>\(5/6\)</td></tr>
+                    <tr><th scope="row">Selected annular-motion target</th><td>\(\delta_{\mathrm{target}}\)</td><td>\(50~\mu\mathrm{m}\)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>The section properties and isotropic-surrogate shear modulus are:</p>
+              <div class="article-equation">
+                \[
+                \begin{aligned}
+                A_g&amp;=b_gh=1135.5~\mathrm{mm^2},\\
+                I_g&amp;=\frac{b_gh^3}{12}\approx21290.6~\mathrm{mm^4},\\
+                G&amp;=\frac{E}{2(1+\nu)}\approx740.7~\mathrm{MPa}.
+                \end{aligned}
+                \]
+              </div>
+
+              <h3 id="pigjaw-bridge-equilibrium-title">Reactions and nominal bending stress</h3>
+              <div class="article-equation">
+                \[
+                \begin{aligned}
+                R_A=R_B&amp;=\frac{F}{2}=125~\mathrm{N},\\
+                M_{\max}&amp;=\frac{FL}{4}=3750~\mathrm{N\,mm},\\
+                \sigma_{g,\max}&amp;=\frac{M_{\max}(h/2)}{I_g}\approx1.321~\mathrm{MPa}.
+                \end{aligned}
+                \]
+              </div>
+              <p>This is nominal bridge stress, excluding annulus and ligament-root concentrations—not a fixture strength rating.</p>
+
+              <h3 id="pigjaw-bridge-bending-title">Bending and shear deflection</h3>
+              <p id="pigjaw-bridge-shear-title">The span-to-thickness ratio is only 4, so both bending and transverse shear contribute to midspan motion.</p>
+              <div class="article-equation" id="pigjaw-bridge-result-title">
+                \[
+                \begin{aligned}
+                \delta_b&amp;=\frac{FL^3}{48EI_g}\approx26.42~\mu\mathrm{m},\\
+                \delta_s&amp;=\frac{FL}{4\kappa GA_g}\approx5.35~\mu\mathrm{m}.
+                \end{aligned}
+                \]
+              </div>
+              <div class="article-equation article-equation-result" id="pigjaw-bridge-result">
+                \[
+                \boxed{\delta_g=\delta_b+\delta_s\approx31.77~\mu\mathrm{m}}
+                \]
+              </div>
+              <p>The bridge estimate is below the selected 50 µm screen, but does not resolve local annulus or ligament deformation. Its midspan motion differs from the FEA’s approximately 131 µm annular maximum; the lower bridge result alone does not establish full-fixture compliance.</p>
+
+              <h3 id="pigjaw-bridge-materials-title">Material comparison</h3>
+              <p>With geometry, supports, and load held fixed, the same bending-plus-shear model gives:</p>
+              <div class="comparison-table-scroll" role="region" aria-labelledby="pigjaw-bridge-materials-title" tabindex="0">
+                <table class="comparison-table" aria-label="Trial material properties and calculated bridge-midspan motion at 250 N">
+                  <thead>
+                    <tr><th scope="col">Trial material</th><th scope="col">\(E\) (MPa)</th><th scope="col">\(\nu\)</th><th scope="col">\(G\) (MPa)</th><th scope="col">Midspan motion (µm)</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><th scope="row">PLA surrogate</th><td>2,000</td><td>0.35</td><td>740.7</td><td>31.77</td></tr>
+                    <tr><th scope="row">6061 aluminum</th><td>68,300</td><td>0.33</td><td>25,676.7</td><td>0.928</td></tr>
+                    <tr><th scope="row">304 stainless steel</th><td>200,000</td><td>0.30</td><td>76,923.1</td><td>0.316</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>These are analytical material comparisons using trial isotropic properties, not metal FEA or measurements of the built assembly.</p>
+            </div>
+          </section>
+
+          <section class="build-section" aria-labelledby="pigjaw-model-title">
+            <h2 id="pigjaw-model-title">Finite Element Analysis</h2>
+            <div class="article-body">
+              <p>ANSYS modeled the full PLA fixture with annular pressure, compression-only backing, and idealized washer restraints, excluding bone, scaffold, and interface failure.</p>
+              <p id="pigjaw-comparison-title">At the assumed load, the model predicted approximately 131 µm of maximum downward annular motion, above the selected target. Hand-calculation results are not directly interchangeable; local stresses need further assessment.</p>
+            </div>
+            <figure class="article-figure is-wide" id="pigjaw-results-title">
+              <a href="../assets/builds/pigjaw-scaffold-interface-testing/rev-b-annular-displacement.png" rel="noopener">
+                <img src="../assets/builds/pigjaw-scaffold-interface-testing/rev-b-annular-displacement.png" alt="ANSYS vertical displacement contour of the loaded annulus in the supplied PLA reference fixture, with the millimeter legend and result readouts" width="1881" height="1053" loading="lazy">
+              </a>
+              <figcaption>Modeled vertical displacement of the loaded PLA annulus; contour values are shown in millimeters.</figcaption>
+            </figure>
+          </section>
+
+          <section class="build-section displacement-comparison" aria-labelledby="pigjaw-displacement-comparison-title">
+            <h2 id="pigjaw-displacement-comparison-title" tabindex="-1">Displacement Comparison</h2>
+            <div class="article-body">
+              <p>At the same assumed 250 N load, the PLA bridge predicts 31.77 µm of midspan motion, while the final M2 FEA predicts 131.37 µm of maximum downward annular motion. The FEA exceeds the chosen 50 µm annular-motion target; the bridge’s smaller result does not establish that the complete fixture meets it.</p>
+            </div>
+
+            <div class="comparison-plots" hidden>
+              <h3 id="pigjaw-displacement-overview-title">Predicted motion at 250 N</h3>
+              <figure class="comparison-figure" aria-labelledby="pigjaw-displacement-overview-title">
+                <div id="pigjaw-displacement-overview-plot"></div>
+                <figcaption>Shared linear scale, in µm. Circles show analytical bridge-midspan estimates; the square shows the PLA FE annular maximum. The dashed line marks the analyst-selected 50 µm annular-motion target, not a validated acceptance limit.</figcaption>
+              </figure>
+
+              <h3 id="pigjaw-metal-detail-title">Metal bridge estimates: expanded scale</h3>
+              <figure class="comparison-figure" aria-labelledby="pigjaw-metal-detail-title">
+                <div id="pigjaw-metal-detail-plot"></div>
+                <figcaption>The same two analytical metal values, enlarged on a 0–1 µm linear scale. The 50 µm target is outside this view. Local annulus motion, joints, and the built assembly’s behavior remain unresolved.</figcaption>
+              </figure>
+            </div>
+            <noscript><p>The plots require JavaScript. All comparison values and response definitions are available in the table below.</p></noscript>
+
+            <p class="comparison-scroll-hint">On smaller screens, scroll the table horizontally to read all columns.</p>
+            <div class="comparison-table-scroll" role="region" aria-labelledby="pigjaw-displacement-comparison-title" tabindex="0">
+              <table class="comparison-table" id="pigjaw-displacement-table">
+                <caption>Reported displacement magnitudes at an assumed 250 N</caption>
+                <thead>
+                  <tr><th scope="col">Material and model</th><th scope="col">Motion (µm)</th><th scope="col">Response and model scope</th></tr>
+                </thead>
+                <tbody>
+                  <tr data-model="pla-bridge" data-kind="analytical" data-chart-label="PLA · hand" data-chart-note="Bridge midspan">
+                    <th scope="row">PLA · analytical</th><td class="motion-value">31.77</td><td>Midspan bending plus shear; equivalent 60 mm simply supported bridge, 15 mm web.</td>
+                  </tr>
+                  <tr data-model="pla-fea" data-kind="fea" data-chart-label="PLA · FEA" data-chart-note="Annular max">
+                    <th scope="row">PLA · final M2 FEA</th><td class="motion-value">131.37</td><td>Maximum downward motion on the loaded annulus; full reference fixture with backing and idealized hold-downs.</td>
+                  </tr>
+                  <tr data-model="aluminum-bridge" data-kind="analytical" data-material="metal" data-chart-label="6061 aluminum" data-chart-note="Bridge midspan">
+                    <th scope="row">6061 aluminum · analytical</th><td class="motion-value">0.928</td><td>Same 60 mm bridge, with trial aluminum properties; no metal FE result.</td>
+                  </tr>
+                  <tr data-model="steel-bridge" data-kind="analytical" data-material="metal" data-chart-label="304 stainless" data-chart-note="Bridge midspan">
+                    <th scope="row">304 stainless · analytical</th><td class="motion-value">0.316</td><td>Same 60 mm bridge, with trial stainless-steel properties; no metal FE result.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="build-section" aria-labelledby="pigjaw-fixture-title">
+            <h2 id="pigjaw-fixture-title">Metal Fixture</h2>
+            <div class="article-body">
+              <p>Following the PLA analysis, I built the metal push-out fixture shown here. The assembly includes the push-out plate, an adapter, and a threaded pusher connection.</p>
+              <p>Hand calculations also compared aluminum and stainless steel as stiffer material options for the same simplified geometry. These comparisons supported considering metal, but no metal FEA or physical qualification of the completed assembly is included in this analysis.</p>
+            </div>
+            <figure class="article-figure is-wide">
+              <a href="../assets/builds/pigjaw-scaffold-interface-testing/image-03.png" rel="noopener">
+                <img src="../assets/builds/pigjaw-scaffold-interface-testing/image-03.png" alt="Photograph of the built metal push-out plate beside a reference CAD view of the plate mounted on an extrusion frame" width="1254" height="526" loading="lazy">
+              </a>
+              <figcaption>Metal push-out fixture I built, shown alongside its CAD assembly.</figcaption>
+            </figure>
+            <div class="article-image-pair">
+              <figure class="article-figure">
+                <a href="../assets/builds/pigjaw-scaffold-interface-testing/image-02.png" rel="noopener">
+                  <img src="../assets/builds/pigjaw-scaffold-interface-testing/image-02.png" alt="Section view showing the threaded pusher rod, nut, and adapter connection" width="353" height="586" loading="lazy">
+                </a>
+                <figcaption>Section view of the threaded pusher connection.</figcaption>
+              </figure>
+              <figure class="article-figure">
+                <a href="../assets/builds/pigjaw-scaffold-interface-testing/image-04.png" rel="noopener">
+                  <img src="../assets/builds/pigjaw-scaffold-interface-testing/image-04.png" alt="Metal cylindrical adapter with a cross-hole beside a separate threaded pusher rod" width="794" height="818" loading="lazy">
+                </a>
+                <figcaption>Adapter and threaded rod for the push-out fixture.</figcaption>
+              </figure>
+            </div>
+            <figure class="article-figure is-wide" id="pigjaw-plate-drawing">
+              <img src="../assets/builds/pigjaw-scaffold-interface-testing/pigjaw-fixture-drawing.png" alt="Dimensioned Pigjaw fixture plate drawing showing the front and edge views, central opening, curved slots, and complete title block" width="2400" height="1697" loading="lazy">
+              <figcaption>Pigjaw fixture plate drawing.</figcaption>
+            </figure>
+            <figure class="article-figure is-wide" id="pigjaw-pushin-drawing">
+              <img src="../assets/builds/pigjaw-scaffold-interface-testing/pushin-fixture-drawing.png" alt="Dimensioned push-in fixture drawing with front, end, and isometric views of the threaded pusher and cylindrical adapter, including the complete title block" width="2400" height="1697" loading="lazy">
+              <figcaption>Push-in fixture drawing.</figcaption>
+            </figure>
+          </section>
+
+          <section class="build-section" aria-labelledby="pigjaw-outcome-title">
+            <h2 id="pigjaw-outcome-title">Outcome</h2>
+            <div class="article-body">
+              <p>This work connected a simplified structural model, a more detailed numerical assessment, and a physical fixture build. The PLA results identified a compliance concern and showed why passing the bridge calculation was not enough to establish the full fixture’s behavior. They did not demonstrate fracture. The next step is to confirm the actual test requirements and measure the completed assembly’s motion under representative loading.</p>
+            </div>
+          </section>
+
+        </article>
+        <nav class="page-return" aria-label="Page navigation">
+          <a href="index.html">← Back to Builds</a>
+          <a href="#page-top">Back to top ↑</a>
+        </nav>
+      </main>
+    </div>
+  </body>
+</html>
